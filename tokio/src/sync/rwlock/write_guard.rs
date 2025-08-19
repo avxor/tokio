@@ -407,6 +407,15 @@ impl<'a, T: ?Sized> RwLockWriteGuard<'a, T> {
 
         guard
     }
+
+    /// Drops the lock and reaquires it, yielding access to the locked data to other contenders.
+    pub async fn yield_relock(&mut self) {
+        self.s.release(self.permits_acquired as usize);
+        self.s
+            .acquire(self.permits_acquired as usize)
+            .await
+            .unwrap_or_else(|_| unreachable!());
+    }
 }
 
 impl<T: ?Sized> ops::Deref for RwLockWriteGuard<'_, T> {

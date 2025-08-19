@@ -147,6 +147,12 @@ impl<'a, T: ?Sized> RwLockReadGuard<'a, T> {
             resource_span: this.resource_span,
         })
     }
+
+    /// Drops the lock and reaquires it, yielding access to the locked data to other contenders.
+    pub async fn yield_relock(&mut self) {
+        self.s.release(1);
+        self.s.acquire(1).await.unwrap_or_else(|_| unreachable!());
+    }
 }
 
 impl<T: ?Sized> ops::Deref for RwLockReadGuard<'_, T> {
